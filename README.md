@@ -11,13 +11,13 @@
 
 - **杂志式首页**：夏日刊头、大幅封面、编号目录、栏目卡片，以及天气与音乐小部件；暖纸色、天空蓝、珊瑚橙和墨蓝组成主色，自动适配系统深浅色。
 - **三个栏目**：随笔、记录、议论文。每篇文章必须属于一个栏目，栏目各有列表页与 `CollectionPage` / `BreadcrumbList` 结构化数据；没有文章的栏目暂不参与索引。
-- **天气与音乐**：首页「幕间 · 今天」包含 Open-Meteo 实时天气（默认广州）和自建的轻量音乐播放器。播放器不自动播放，`<audio preload="none">` 在点击后才请求约 4 MB 的 MP3。
+- **天气与音乐**：首页「幕间 · 今天」包含 Open-Meteo 天气（默认广州）和自建的轻量音乐播放器。天气由 GitHub Actions 在构建前刷新为站内快照 `public/weather.json`，并不是浏览器直接连第三方 API。播放器不自动播放，`<audio preload="none">` 在点击后才请求约 4 MB 的 MP3。
 - **克制的动态效果**：封面与天气入场、虚线 ticker、唱盘旋转、由 Lottie 动态绘制的蝴蝶；全部尊重 `prefers-reduced-motion`。蝴蝶在接近视口时才动态加载 `lottie-web`，减少首屏脚本。
 - **Astro 特性**：`astro:assets` 图片优化与响应式 WebP、Content Collections（含 Zod 校验）、`ClientRouter` 页面过渡、`astro:page-load` 重新初始化组件、RSS 与 sitemap 端点。
 - **SEO**：每页独立的 title / description / canonical / Open Graph / Twitter Card；文章有 `BlogPosting`，栏目有 `CollectionPage`，全站有 `WebSite` 与 `Person`，并带 `BreadcrumbList`。`robots` meta 开启 `max-image-preview:large`。`public/og-card.png` 是新的 1200×630 分享卡。
 - **页面文案**：只保留面向读者的内容（标题、正文、日期、栏目与必要的署名）。开发、部署、实现过程和交付说明留在 README、CREDITS 与项目记录里，不写到页面上。
 
-本站没有访问统计、广告或评论系统。首页会在页面加载后向 Open-Meteo 请求天气；音乐文件只在用户点击播放后下载。素材来源、许可与署名集中记录在 [CREDITS.md](CREDITS.md)，也会显示在 [/about/#credits](https://yangoppai.live/about/#credits)。
+本站没有访问统计、广告或评论系统。天气由 GitHub Actions 每 30 分钟定时构建并更新快照；音乐文件只在用户点击播放后下载。素材来源、许可与署名集中记录在 [CREDITS.md](CREDITS.md)，也会显示在 [/about/#credits](https://yangoppai.live/about/#credits)。
 
 ## 本地开发
 
@@ -30,6 +30,7 @@ npm run check    # 类型与内容检查
 npm run build    # 生成静态站点到 dist/
 npm run preview  # 预览构建结果
 npm run og       # 重新生成 public/og-card.png
+npm run weather  # 拉取最新天气，写入 public/weather.json
 ```
 
 改完封面后请运行 `npm run og`，让 Open Graph 分享卡保持同步。部署由 GitHub Actions 完成，不需要手动上传 `dist/`。
@@ -62,7 +63,7 @@ draft: false
 
 ## 调整首页小部件
 
-**天气**：打开 `src/consts.ts`，修改 `WEATHER_LOCATION` 的 `city`、`latitude`、`longitude` 和 `timezone`。天气由浏览器直接请求 Open-Meteo（不需要 API key），请求失败时组件会显示温和的降级文案。
+**天气**：修改 `src/data/weather-location.json` 的 `city`、`latitude`、`longitude` 和 `timezone`，再运行 `npm run weather`。部署时 GitHub Actions 会先自动刷新 `public/weather.json`；工作流还会每 30 分钟定时重新构建并部署，所以天气会持续更新。浏览器只读取同源快照，并用 `localStorage` 保留最近一次成功数据，不会再因为浏览器直连 Open-Meteo 太慢而经常显示失败。没有快照时仍会显示温和的降级文案。
 
 **音乐**：曲目信息在 `src/components/MusicPlayer.astro` 顶部，音频文件在 `public/audio/ice-cream.mp3`。如果更换曲目，请同步更新标题、艺术家、来源页、许可和可见署名。当前曲目 *Ice Cream* 的作者是 Scott Buckley，许可要求保留署名（CC BY 4.0）。
 
@@ -70,7 +71,7 @@ draft: false
 
 ## 部署方式
 
-仓库的 `main` 分支是唯一需要维护的源码分支。GitHub Actions 工作流在 `.github/workflows/deploy.yml`，步骤为：安装依赖 → 类型检查 → 构建 → 上传静态文件 → 部署到 GitHub Pages。
+仓库的 `main` 分支是唯一需要维护的源码分支。GitHub Actions 工作流在 `.github/workflows/deploy.yml`，步骤为：安装依赖 → 刷新天气快照 → 类型检查 → 构建 → 上传静态文件 → 部署到 GitHub Pages。除推送 `main` 外，也支持手动触发和每 30 分钟一次的定时构建。
 
 在 GitHub 仓库的 **Settings → Pages** 中，发布来源应设置为 **GitHub Actions**，自定义域名为 `yangoppai.live`。`public/CNAME` 会随构建一起输出，便于迁移和留档；实际的自定义域名设置仍以 Pages 设置页为准。
 

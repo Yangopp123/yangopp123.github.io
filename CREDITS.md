@@ -49,7 +49,7 @@
 
 ## 其他
 
-- **天气数据**：[Open-Meteo](https://open-meteo.com/) 免费 API，浏览器端直接请求；站点没有流量中转或 API key。
+- **天气数据**：[Open-Meteo](https://open-meteo.com/) 免费 API，由 GitHub Actions 在构建前请求并写入 `public/weather.json`；浏览器只读取站内快照。站点不使用 API key。
 - **英文字体**：Instrument Serif，SIL Open Font License 1.1，通过 `@fontsource/instrument-serif` 自托管。
 - **技术**：Astro 7、lottie-web（MIT）、@astrojs/rss、@astrojs/sitemap、sharp。
 

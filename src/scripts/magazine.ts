@@ -45,6 +45,16 @@ interface WeatherData {
   };
 }
 
+interface WeatherCache {
+  savedAt: number;
+  data: WeatherData;
+}
+
+const WEATHER_CACHE_PREFIX = 'yang-blog-weather-v1';
+const WEATHER_CACHE_MAX_AGE = 6 * 60 * 60 * 1000;
+const WEATHER_ATTEMPT_TIMEOUTS = [6000, 8000] as const;
+const WEATHER_RETRY_DELAY = 500;
+
 function setText(root: ParentNode, selector: string, value: string): void {
   const element = root.querySelector<HTMLElement>(selector);
   if (element) element.textContent = value;
@@ -77,80 +87,123 @@ function weatherTip(options: {
   return '天气平稳，按自己的节奏出发。';
 }
 
-async function loadWeather(card: HTMLElement): Promise<void> {
-  const latitude = card.dataset.lat;
-  const longitude = card.dataset.lon;
-  const timezone = card.dataset.timezone ?? 'Asia/Shanghai';
-  if (!latitude || !longitude) return;
-
-  const api = new URL('https://api.open-meteo.com/v1/forecast');
-  api.searchParams.set('latitude', latitude);
-  api.searchParams.set('longitude', longitude);
-  api.searchParams.set(
-    'current',
-    'temperature_2m,apparent_temperature,weather_code',
+function isUsableWeather(data: WeatherData | null | undefined): data is WeatherData {
+  return Boolean(
+    data?.current &&
+      typeof data.current.temperature_2m === 'number' &&
+      typeof data.current.weather_code === 'number' &&
+      data.daily?.temperature_2m_max?.length &&
+      data.daily.temperature_2m_min?.length,
   );
-  api.searchParams.set(
-    'daily',
-    'temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-  );
-  api.searchParams.set('timezone', timezone);
-  api.searchParams.set('forecast_days', '1');
+}
 
+function weatherCacheKey(card: HTMLElement): string {
+  return `${WEATHER_CACHE_PREFIX}:${card.dataset.city ?? 'default'}`;
+}
+
+function readWeatherCache(key: string): WeatherCache | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const cached = JSON.parse(raw) as Partial<WeatherCache>;
+    if (typeof cached.savedAt !== 'number' || !isUsableWeather(cached.data)) return null;
+    const age = Date.now() - cached.savedAt;
+    if (age < 0 || age > WEATHER_CACHE_MAX_AGE) return null;
+    return cached as WeatherCache;
+  } catch {
+    return null;
+  }
+}
+
+function writeWeatherCache(key: string, data: WeatherData): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data } satisfies WeatherCache));
+  } catch {
+    // Storage can be unavailable in private browsing; the in-memory update still works.
+  }
+}
+
+function renderWeather(card: HTMLElement, data: WeatherData): void {
+  const current = data.current;
+  const daily = data.daily;
+  if (!current || !daily) return;
+
+  const high = Math.round((daily.temperature_2m_max ?? [0])[0]);
+  const low = Math.round((daily.temperature_2m_min ?? [0])[0]);
+  const feelsLike = Math.round(current.apparent_temperature ?? current.temperature_2m ?? 0);
+  const precipitation = daily.precipitation_probability_max?.[0] ?? 0;
+
+  setText(card, '[data-weather-temp]', String(Math.round(current.temperature_2m ?? 0)));
+  setText(card, '[data-weather-condition]', describeWeather(current.weather_code));
+  setText(card, '[data-weather-sub]', `体感 ${feelsLike}° · 最高 ${high}° / 最低 ${low}°`);
+  setText(
+    card,
+    '[data-weather-tip]',
+    weatherTip({
+      code: current.weather_code ?? 0,
+      high,
+      low,
+      precipitation,
+    }),
+  );
+  setText(
+    card,
+    '[data-weather-time]',
+    current.time ? `本地 ${current.time.slice(11, 16)} 更新` : '刚刚更新',
+  );
+  card.dataset.weatherState = 'ready';
+  card.setAttribute('aria-busy', 'false');
+}
+
+async function requestWeather(api: URL, timeout: number): Promise<WeatherData> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 9000);
+  const timer = window.setTimeout(() => controller.abort(), timeout);
 
   try {
     const response = await fetch(api, {
       headers: { Accept: 'application/json' },
+      cache: 'no-store',
       signal: controller.signal,
     });
     if (!response.ok) throw new Error(`Weather request failed: ${response.status}`);
-
     const data = (await response.json()) as WeatherData;
-    const current = data.current;
-    const daily = data.daily;
-    if (
-      typeof current?.temperature_2m !== 'number' ||
-      typeof current.weather_code !== 'number' ||
-      !daily?.temperature_2m_max?.length ||
-      !daily.temperature_2m_min?.length
-    ) {
-      throw new Error('Weather response is missing fields');
+    if (!isUsableWeather(data)) throw new Error('Weather response is missing fields');
+    return data;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function loadWeather(card: HTMLElement): Promise<void> {
+  if (!card.dataset.city) return;
+  const cacheKey = weatherCacheKey(card);
+  const cached = readWeatherCache(cacheKey);
+
+  const snapshotUrl = new URL('/weather.json', window.location.origin);
+  snapshotUrl.searchParams.set('ts', String(Date.now()));
+
+  if (cached) renderWeather(card, cached.data);
+
+  for (let attempt = 0; attempt < WEATHER_ATTEMPT_TIMEOUTS.length; attempt += 1) {
+    try {
+      const data = await requestWeather(snapshotUrl, WEATHER_ATTEMPT_TIMEOUTS[attempt]);
+      writeWeatherCache(cacheKey, data);
+      renderWeather(card, data);
+      return;
+    } catch {
+      if (attempt < WEATHER_ATTEMPT_TIMEOUTS.length - 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, WEATHER_RETRY_DELAY));
+      }
     }
+  }
 
-    const high = Math.round(daily.temperature_2m_max[0]);
-    const low = Math.round(daily.temperature_2m_min[0]);
-    const feelsLike = Math.round(current.apparent_temperature ?? current.temperature_2m);
-    const precipitation = daily.precipitation_probability_max?.[0] ?? 0;
-
-    setText(card, '[data-weather-temp]', String(Math.round(current.temperature_2m)));
-    setText(card, '[data-weather-condition]', describeWeather(current.weather_code));
-    setText(card, '[data-weather-sub]', `体感 ${feelsLike}° · 最高 ${high}° / 最低 ${low}°`);
-    setText(
-      card,
-      '[data-weather-tip]',
-      weatherTip({
-        code: current.weather_code,
-        high,
-        low,
-        precipitation,
-      }),
-    );
-    setText(
-      card,
-      '[data-weather-time]',
-      current.time ? `本地 ${current.time.slice(11, 16)} 更新` : '刚刚更新',
-    );
-    card.dataset.weatherState = 'ready';
-  } catch {
+  // Keep showing the last successful reading when the network is slow.
+  if (!cached) {
     setText(card, '[data-weather-condition]', '天色暂时看不清');
     setText(card, '[data-weather-sub]', '出门前记得再看一眼窗外');
     setText(card, '[data-weather-tip]', '天气数据打了个盹，稍后刷新试试。');
     setText(card, '[data-weather-time]', '未连接');
     card.dataset.weatherState = 'unavailable';
-  } finally {
-    window.clearTimeout(timer);
     card.setAttribute('aria-busy', 'false');
   }
 }
