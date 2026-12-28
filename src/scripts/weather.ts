@@ -261,6 +261,7 @@ function weatherTip(options: {
   if (text.includes('雪') || text.includes('冰雹')) return '有降雪或冰雹，出门注意保暖和防滑。';
   if (text.includes('雨') || precipitation >= 50) return '可能有雨，出门把伞放进包里。';
   if (high >= 32) return '日头很足，记得多喝水，也把脚步放慢一点。';
+  if (low <= 0) return '气温已经降到零下，出门记得把自己裹暖一点。';
   if (low <= 10) return '早晚有点凉，给自己加一件薄外套。';
   if (text.includes('晴')) return '光线很好，记得抬头看看今天的天空。';
   if (text.includes('云') || text.includes('阴') || text.includes('雾') || text.includes('霾')) {
