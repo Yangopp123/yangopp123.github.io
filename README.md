@@ -7,6 +7,8 @@
 
 目前是便于持续写作的基础版本：首页、文章列表、文章详情、关于页、404 页、RSS 与站点地图都已经就绪。视觉和内容栏目可以在有了真实文章后继续调整。
 
+**当前状态（2026-12-28）：** 已通过 `https://yangoppai.live/` 上线，GitHub Pages 证书已批准并开启强制 HTTPS；DNS 由 Name.com 托管。
+
 ## 本地开发
 
 需要 Node.js **22.23.4 或更高版本**（推荐使用当前 LTS）和 npm。
@@ -47,7 +49,7 @@ draft: false
 
 ## 域名与 DNS
 
-请确保域名 `yangoppai.live` 托管在 Name.com 或其他支持自定义 DNS 的服务商，并先删除指向停放页的旧 A 记录。GitHub Pages 官方推荐的记录如下：
+域名 `yangoppai.live` 的 DNS 目前托管在 Name.com。若日后迁移 DNS 服务商，请在新服务商重建以下 GitHub Pages 官方推荐记录，并删除指向停放页的旧记录：
 
 | 主机记录 | 类型 | 值 |
 | --- | --- | --- |
@@ -55,9 +57,13 @@ draft: false
 | `@` | A | `185.199.109.153` |
 | `@` | A | `185.199.110.153` |
 | `@` | A | `185.199.111.153` |
+| `@` | AAAA | `2606:50c0:8000::153` |
+| `@` | AAAA | `2606:50c0:8001::153` |
+| `@` | AAAA | `2606:50c0:8002::153` |
+| `@` | AAAA | `2606:50c0:8003::153` |
 | `www` | CNAME | `yangopp123.github.io` |
 
-可选地为 `@` 增加四条 GitHub Pages 的 AAAA 记录：`2606:50c0:8000::153`、`2606:50c0:8001::153`、`2606:50c0:8002::153`、`2606:50c0:8003::153`。不要使用指向 GitHub Pages IP 的通配符记录。
+以上 IPv4、IPv6 和 `www` 记录均已配置，TTL 均为 300。不要使用指向 GitHub Pages IP 的通配符记录。
 
 DNS 修改可能需要一段时间传播。设置好自定义域名后，等 GitHub 成功签发证书，在 **Settings → Pages** 勾选 **Enforce HTTPS**。GitHub 会自动把 `www.yangoppai.live` 重定向到主域名 `yangoppai.live`。
 
