@@ -11,8 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "og": "node scripts/generate-og.mjs",
-    "weather": "node scripts/refresh-weather.mjs"
+    "og": "node scripts/generate-og.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

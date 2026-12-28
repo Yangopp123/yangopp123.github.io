@@ -1,5 +1,3 @@
-import weatherLocation from './data/weather-location.json';
-
 export const SITE_TITLE = 'Yang 的博客';
 export const SITE_HOME_TITLE = 'Yang 的博客｜随笔、记录与议论文';
 export const SITE_TAGLINE = '一本关于日常、思考与认真争论的个人杂志';
@@ -14,6 +12,3 @@ export const NAV_ITEMS = [
   { href: '/posts/', label: '文章' },
   { href: '/about/', label: '关于' },
 ] as const;
-
-/** 天气组件默认显示广州；修改 src/data/weather-location.json 后运行 npm run weather。 */
-export const WEATHER_LOCATION = weatherLocation;

@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-  schedule:
-    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,13 +31,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Refresh weather snapshot
-        run: npm run weather
-
       - name: Type-check
         run: npm run check
 
       - name: Build
+        env:
+          PUBLIC_QWEATHER_API_HOST: ${{ vars.QWEATHER_API_HOST }}
+          PUBLIC_QWEATHER_API_KEY: ${{ secrets.QWEATHER_API_KEY }}
         run: npm run build
 
       - name: Configure Pages

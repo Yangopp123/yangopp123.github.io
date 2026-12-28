@@ -49,7 +49,7 @@
 
 ## 其他
 
-- **天气数据**：[Open-Meteo](https://open-meteo.com/) 免费 API，由 GitHub Actions 在构建前请求并写入 `public/weather.json`；浏览器只读取站内快照。站点不使用 API key。
+- **天气数据**：[和风天气 QWeather](https://www.qweather.com/) 开发服务（[署名说明](https://developer.qweather.com/attribution.html)），由访客浏览器按当前位置请求实时与每日天气。IP 定位：[freeipapi.com](https://freeipapi.com/)、[IPinfo](https://ipinfo.io/)、[ipwho.is](https://ipwho.is/)。
 - **英文字体**：Instrument Serif，SIL Open Font License 1.1，通过 `@fontsource/instrument-serif` 自托管。
 - **技术**：Astro 7、lottie-web（MIT）、@astrojs/rss、@astrojs/sitemap、sharp。
 

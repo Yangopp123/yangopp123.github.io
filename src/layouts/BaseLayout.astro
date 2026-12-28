@@ -23,6 +23,7 @@ interface Props {
   tags?: string[];
   noindex?: boolean;
   schema?: JsonLd[];
+  weatherLookup?: boolean;
 }
 
 const {
@@ -35,6 +36,7 @@ const {
   tags = [],
   noindex = false,
   schema = [],
+  weatherLookup = false,
 } = Astro.props;
 
 const pageTitle = !title || title === SITE_TITLE ? SITE_HOME_TITLE : `${title} · ${SITE_TITLE}`;
@@ -48,6 +50,10 @@ const robots = noindex
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const structuredData = noindex ? [] : [websiteSchema, personSchema, ...schema];
 const jsonLd = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+const qweatherHost = String(import.meta.env.PUBLIC_QWEATHER_API_HOST ?? '')
+  .trim()
+  .replace(/^https?:\/\//i, '')
+  .replace(/\/+$/, '');
 ---
 
 <!doctype html>
@@ -63,6 +69,8 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, '\\u003c');
     {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} · RSS`} href={rssUrl} />
+    {weatherLookup && qweatherHost && <link rel="preconnect" href={`https://${qweatherHost}`} crossorigin="anonymous" />}
+    {weatherLookup && <link rel="preconnect" href="https://free.freeipapi.com" crossorigin="anonymous" />}
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1c23" media="(prefers-color-scheme: dark)" />

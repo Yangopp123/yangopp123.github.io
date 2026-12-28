@@ -1,30 +1,28 @@
 ---
-import { WEATHER_LOCATION } from '../consts';
 import Icon from './Icon.astro';
 ---
 
 <section
   class="widget weather-widget"
   data-weather
-  data-city={WEATHER_LOCATION.city}
   data-weather-state="loading"
   aria-labelledby="weather-title"
   aria-busy="true"
 >
   <header class="widget-head">
     <h3 class="widget-label" id="weather-title"><Icon name="weather" class="widget-icon" /> 今日天气</h3>
-    <span class="widget-city">{WEATHER_LOCATION.city}</span>
+    <span class="widget-city" data-weather-city>定位中…</span>
   </header>
   <div class="weather-body">
     <p class="weather-reading" aria-hidden="true"><span data-weather-temp>--</span><span class="weather-unit">°</span></p>
     <div class="weather-text">
-      <p class="weather-condition" data-weather-condition>正在看天色…</p>
+      <p class="weather-condition" data-weather-condition>正在定位…</p>
       <p class="weather-sub" data-weather-sub>体感 --° · --° / --°</p>
     </div>
   </div>
   <p class="weather-tip" data-weather-tip aria-live="polite">等一阵风把天气消息带过来。</p>
   <div class="widget-foot">
-    <span>Open-Meteo</span>
+    <span><a href="https://developer.qweather.com/attribution.html" target="_blank" rel="noopener noreferrer">和风天气 QWeather</a></span>
     <span data-weather-time>正在更新</span>
   </div>
   <noscript><p class="widget-noscript">启用 JavaScript 后可查看天气。</p></noscript>
