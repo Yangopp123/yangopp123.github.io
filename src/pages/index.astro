@@ -1,45 +1,174 @@
 ---
+import { Image } from 'astro:assets';
+import coverImage from '../assets/cover-rooftop.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedPost from '../components/FeaturedPost.astro';
 import PostCard from '../components/PostCard.astro';
+import WeatherWidget from '../components/WeatherWidget.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
+import CategoryCard from '../components/CategoryCard.astro';
+import { CATEGORIES } from '../data/categories';
+import {
+  SITE_DESCRIPTION,
+  SITE_EDITION,
+  SITE_HOME_TITLE,
+  SITE_URL,
+} from '../consts';
 import { getPublishedPosts } from '../lib/posts';
 
 const posts = await getPublishedPosts();
-const recentPosts = posts.slice(0, 4);
+const featured = posts.find((post) => post.data.featured) ?? posts[0] ?? null;
+const recentPosts = posts.filter((post) => post.id !== featured?.id).slice(0, 4);
+const tickerWords = ['随笔 Essays', '记录 Field notes', '议论文 Arguments', '天气 Weather', '音乐 Music', '漫读 Reading'];
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${SITE_URL}/#webpage`,
+  url: `${SITE_URL}/`,
+  name: SITE_HOME_TITLE,
+  description: SITE_DESCRIPTION,
+  inLanguage: 'zh-CN',
+  isPartOf: { '@id': `${SITE_URL}/#website` },
+  about: { '@id': `${SITE_URL}/#website` },
+  primaryImageOfPage: {
+    '@type': 'ImageObject',
+    url: `${SITE_URL}/og-card.png`,
+    width: 1200,
+    height: 630,
+  },
+};
 ---
 
-<BaseLayout>
-  <section class="hero">
+<BaseLayout schema={[homeSchema]}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>创刊号 · {SITE_EDITION}</p>
+        <h1 id="hero-title"><span>把日子，写成</span><span class="accent">值得重读的句子。</span></h1>
+        <p class="hero-lead">这里是 Yang 的个人杂志。收录随笔、记录与议论文，也收藏天气、音乐和日常里一闪而过的念头。</p>
+        <div class="hero-actions">
+          <a class="button" href="#contents">翻开本期 <span class="button-arrow" aria-hidden="true">↓</span></a>
+          <a class="quiet-link" href="/about/">关于这本小杂志 <span aria-hidden="true">↗</span></a>
+        </div>
+        <dl class="hero-meta">
+          <div><dt>栏目</dt><dd>随笔 / 记录 / 议论文</dd></div>
+          <div><dt>主编</dt><dd>Yang</dd></div>
+          <div><dt>更新</dt><dd>不定期，但认真</dd></div>
+        </dl>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="hero-lottie" data-lottie aria-hidden="true"></div>
+        <div class="cover-frame">
+          <span class="cover-badge">ISSUE 01 · 晴</span>
+          <Image
+            src={coverImage}
+            alt="晴朗夏日，一名穿白色短袖和深蓝百褶裙的长发少女坐在屋顶上，望向蓝天。"
+            widths={[420, 600, 760]}
+            sizes="(max-width: 760px) 78vw, (max-width: 1120px) 34vw, 380px"
+            format="webp"
+            quality={84}
+            loading="eager"
+            fetchpriority="high"
+          />
+          <span class="cover-issue" aria-hidden="true">CLEAR SKY DAYS · 封面故事</span>
+        </div>
+        <figcaption>
+          封面：<a href="https://pixabay.com/illustrations/anime-girl-rooftop-blue-sky-9659204/" target="_blank" rel="noopener noreferrer">toress / Pixabay</a> · AI 生成
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {
+        [0, 1].map(() => (
+          <div class="ticker-group">
+            {tickerWords.map((word) => (
+              <span class="ticker-item">{word} <b>✦</b></span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="home-main" id="contents" aria-labelledby="latest-heading">
+    <div class="container home-grid">
+      <div class="home-stories">
+        <header class="section-heading">
+          <div>
+            <p class="section-kicker">01 / Contents</p>
+            <h2 id="latest-heading">本期目录</h2>
+          </div>
+          <a class="section-link" href="/posts/">全部文章 <span aria-hidden="true">→</span></a>
+        </header>
+
+        {
+          featured ? (
+            <FeaturedPost post={featured} />
+          ) : (
+            <div class="empty-state">
+              <p class="empty-state-title">第一篇文章还在路上。</p>
+              <p>等它写好的那天，这页就会亮起来。</p>
+            </div>
+          )
+        }
+
+        {
+          recentPosts.length > 0 && (
+            <div class="more-stories">
+              <h3 class="more-stories-title">继续翻翻</h3>
+              <div class="story-list">
+                {recentPosts.map((post, index) => <PostCard post={post} index={index + 2} />)}
+              </div>
+            </div>
+          )
+        }
+
+        <a class="contents-more" href="/posts/">
+          <span>去目录页看全部文章</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <aside class="interlude" aria-labelledby="interlude-title">
+        <header class="section-heading section-heading--aside">
+          <div>
+            <p class="section-kicker">02 / Interlude</p>
+            <h2 id="interlude-title">幕间 · 今天</h2>
+          </div>
+        </header>
+        <div class="interlude-widgets">
+          <WeatherWidget />
+          <MusicPlayer />
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="categories-section" aria-labelledby="sections-title">
     <div class="container">
-      <p class="eyebrow">Personal notebook · 个人博客</p>
-      <h1><span>把想法写下来，</span><span class="accent">让它们慢慢长成文章。</span></h1>
-      <p class="hero-lead">这里记录我正在学习的东西、还没有想明白的问题，以及日常里值得留下来的片刻。</p>
-      <div class="hero-actions">
-        <a class="button" href="/posts/">读文章 <span class="button-arrow" aria-hidden="true">→</span></a>
-        <a class="text-link" href="/about/">关于这个博客</a>
+      <header class="section-heading">
+        <div>
+          <p class="section-kicker">03 / Sections</p>
+          <h2 id="sections-title">三个栏目，认真写字。</h2>
+        </div>
+        <a class="section-link" href="/categories/">全部栏目 <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="category-grid">
+        {CATEGORIES.map((category) => <CategoryCard category={category} />)}
       </div>
     </div>
   </section>
 
-  <section class="container home-sections" aria-labelledby="latest-heading">
-    <div>
-      <div class="section-heading">
-        <h2 id="latest-heading">最近写下的</h2>
-        <a href="/posts/">全部文章 <span aria-hidden="true">→</span></a>
-      </div>
-      {
-        recentPosts.length > 0 ? (
-          <div class="post-list">
-            {recentPosts.map((post) => <PostCard post={post} />)}
-          </div>
-        ) : (
-          <p class="empty-state">第一篇文章还在路上。</p>
-        )
-      }
+  <section class="closing-note" aria-label="编辑手记">
+    <div class="container closing-note-inner">
+      <p class="closing-kicker">Editor's note</p>
+      <blockquote>写作不是把生活说得漂亮，而是把它看清楚一点。</blockquote>
+      <p class="closing-by">—— 写给这本小杂志的第一页</p>
     </div>
-    <aside class="home-note" aria-labelledby="about-note-heading">
-      <h2 id="about-note-heading">关于这里</h2>
-      <p>一个刚开始的个人博客。内容会围绕学习记录、日常观察，以及那些值得多想一会儿的问题展开。</p>
-      <p><a class="text-link" href="/about/">了解这个博客</a></p>
-    </aside>
   </section>
 </BaseLayout>

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryCard from '../../components/CategoryCard.astro';
+import { CATEGORIES, type CategorySlug } from '../../data/categories';
+import { getPublishedPosts } from '../../lib/posts';
+import { breadcrumbSchema, collectionSchema } from '../../lib/seo';
+
+const posts = await getPublishedPosts();
+const counts = {
+  essays: posts.filter((post) => post.data.category === '随笔').length,
+  notes: posts.filter((post) => post.data.category === '记录').length,
+  arguments: posts.filter((post) => post.data.category === '议论文').length,
+} satisfies Record<CategorySlug, number>;
+
+const description = 'Yang 的博客三个栏目：随笔、记录与议论文。';
+const schema = [
+  collectionSchema({ name: '三个栏目', description, path: '/categories/', posts }),
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '栏目' },
+  ]),
+];
+---
+
+<BaseLayout title="栏目" description={description} schema={schema}>
+  <header class="page-hero page-hero--sections">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>Sections · 三个栏目</p>
+      <h1>三个栏目，认真写字。</h1>
+      <p class="page-lead">随笔留一点感受，记录存一些线索，议论文把一个问题想得更深。它们各不相同，但都是认真生活的证据。</p>
+    </div>
+  </header>
+  <section class="container categories-page" aria-label="博客栏目">
+    <div class="category-grid">
+      {
+        CATEGORIES.map((category) => (
+          <CategoryCard category={category} count={counts[category.slug]} />
+        ))
+      }
+    </div>
+    <div class="categories-page-foot">
+      <p>不知道从哪里读起？</p>
+      <a class="button" href="/posts/">翻翻文章目录 <span class="button-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</BaseLayout>

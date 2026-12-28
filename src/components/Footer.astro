@@ -1,15 +1,40 @@
 ---
+import { CATEGORIES, categoryPath } from '../data/categories';
 import { SITE_AUTHOR, SITE_REPOSITORY } from '../consts';
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <p>© {year} {SITE_AUTHOR}。慢慢写，慢慢更新。</p>
-    <div class="footer-links">
-      <a href="/rss.xml">RSS</a>
-      <a href={SITE_REPOSITORY} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  <div class="container footer-main">
+    <div class="footer-lead">
+      <p class="footer-kicker">YANG'S JOURNAL</p>
+      <p class="footer-title">写给正在发生的生活。</p>
+      <p class="footer-note">随笔、记录与议论文。慢一点写，认真一点想。</p>
+    </div>
+    <div class="footer-columns">
+      <div>
+        <p class="footer-heading">栏目</p>
+        <ul class="footer-list">
+          {CATEGORIES.map((category) => <li><a href={categoryPath(category)}>{category.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="footer-heading">继续读</p>
+        <ul class="footer-list">
+          <li><a href="/posts/">全部文章</a></li>
+          <li><a href="/about/#credits">素材与许可</a></li>
+          <li><a href={SITE_REPOSITORY} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>© {year} {SITE_AUTHOR}. 慢慢写，慢慢更新。</p>
+    <div class="footer-bottom-links">
+      <a href="/rss.xml">RSS 订阅</a>
+      <span aria-hidden="true">/</span>
+      <span>生于晴日，写于日常。</span>
     </div>
   </div>
 </footer>

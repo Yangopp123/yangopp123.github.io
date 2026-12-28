@@ -1,0 +1,39 @@
+---
+import { categoryPath } from '../data/categories';
+import type { Post } from '../lib/posts';
+import { estimateReadingMinutes, formatDate, getCategoryOfPost, postPath } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const category = getCategoryOfPost(post);
+const { title, description, pubDate, tags } = post.data;
+const readingMinutes = estimateReadingMinutes(post);
+---
+
+<article class:list={['feature-story', `tone-${category.slug}`]}>
+  <div class="feature-top">
+    <span class="feature-label">本期头条 <span aria-hidden="true">/</span> Cover story</span>
+    <a class="category-chip" href={categoryPath(category)}>{category.label}</a>
+  </div>
+  <h2><a href={postPath(post.id)}>{title}</a></h2>
+  <p class="feature-desc">{description}</p>
+  {
+    tags.length > 0 && (
+      <ul class="tag-row" aria-label="文章标签">
+        {tags.map((tag) => <li>#{tag}</li>)}
+      </ul>
+    )
+  }
+  <div class="feature-footer">
+    <p>
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      <span aria-hidden="true">·</span>
+      <span>约 {readingMinutes} 分钟</span>
+    </p>
+    <a class="feature-link" href={postPath(post.id)}>阅读全文 <span aria-hidden="true">↗</span></a>
+  </div>
+  <span class="feature-watermark" aria-hidden="true">{category.number}</span>
+</article>

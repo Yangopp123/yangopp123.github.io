@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { CATEGORIES, categoryPath, type CategoryInfo, type CategorySlug } from '../../data/categories';
+import { getPostsInCategory, getPublishedPosts } from '../../lib/posts';
+import { breadcrumbSchema, collectionSchema } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryInfo;
+}
+
+const { category } = Astro.props;
+const posts = await getPostsInCategory(category.label);
+const allPosts = await getPublishedPosts();
+const counts = {
+  essays: allPosts.filter((post) => post.data.category === '随笔').length,
+  notes: allPosts.filter((post) => post.data.category === '记录').length,
+  arguments: allPosts.filter((post) => post.data.category === '议论文').length,
+} satisfies Record<CategorySlug, number>;
+const path = categoryPath(category);
+const schema = [
+  collectionSchema({
+    name: `${category.label} · Yang 的博客`,
+    description: category.description,
+    path,
+    posts,
+  }),
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '栏目', path: '/categories/' },
+    { name: category.label },
+  ]),
+];
+---
+
+<BaseLayout
+  title={category.label}
+  description={`Yang 的${category.label}栏目：${category.description}`}
+  noindex={posts.length === 0}
+  schema={schema}
+>
+  <header class:list={['page-hero', 'page-hero--category', `tone-${category.slug}`]}>
+    <div class="container page-hero-category">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Section {category.number} / {category.english}</p>
+        <h1>{category.label}<span class="hero-en">{category.english}</span></h1>
+        <p class="page-lead">{category.description}</p>
+      </div>
+      <div class="page-hero-stamp" aria-hidden="true">
+        <span>{category.number}</span>
+        <small>{category.english}</small>
+      </div>
+    </div>
+  </header>
+  <div class="container category-nav-wrap">
+    <CategoryNav active={category.slug} total={allPosts.length} counts={counts} />
+  </div>
+  <section class="container listing" aria-label={`${category.label}文章`}>
+    {
+      posts.length > 0 ? (
+        <div class="story-list">
+          {posts.map((post, index) => <PostCard post={post} index={index + 1} />)}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p class="empty-state-title">这一栏，还在酝酿第一篇。</p>
+          <p>先去看看其他文章，等它慢慢长出来。</p>
+          <a class="button" href="/posts/">翻翻文章目录 <span class="button-arrow" aria-hidden="true">→</span></a>
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

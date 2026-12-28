@@ -1,27 +1,47 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import type { CategorySlug } from '../../data/categories';
 import { getPublishedPosts } from '../../lib/posts';
+import { collectionSchema } from '../../lib/seo';
 
 const posts = await getPublishedPosts();
+const counts = {
+  essays: posts.filter((post) => post.data.category === '随笔').length,
+  notes: posts.filter((post) => post.data.category === '记录').length,
+  arguments: posts.filter((post) => post.data.category === '议论文').length,
+} satisfies Record<CategorySlug, number>;
+
+const description = 'Yang 的博客全部文章目录，按时间收录随笔、记录与议论文。';
+const schema = collectionSchema({
+  name: '文章目录',
+  description,
+  path: '/posts/',
+  posts,
+});
 ---
 
-<BaseLayout title="文章" description="Yang 的博客的全部文章。">
-  <header class="page-header">
+<BaseLayout title="文章目录" description={description} schema={[schema]}>
+  <header class="page-hero">
     <div class="container">
-      <p class="eyebrow">Archive · 全部文章</p>
-      <h1>文章</h1>
-      <p>共 {posts.length} 篇，按时间从新到旧排列。</p>
+      <p class="eyebrow"><span class="eyebrow-dot"></span>Archive · 全部文章</p>
+      <h1>文章目录</h1>
+      <p class="page-lead">把写下来的东西按时间排好。可以先从最近的一篇读起，也可以挑一个感兴趣的栏目。</p>
+      <CategoryNav active="all" total={posts.length} counts={counts} />
     </div>
   </header>
-  <section class="container listing" aria-label="文章列表">
+  <section class="container listing" aria-label="全部文章">
     {
       posts.length > 0 ? (
-        <div class="post-list">
-          {posts.map((post) => <PostCard post={post} />)}
+        <div class="story-list">
+          {posts.map((post, index) => <PostCard post={post} index={index + 1} />)}
         </div>
       ) : (
-        <p class="empty-state">第一篇文章还在路上。</p>
+        <div class="empty-state">
+          <p class="empty-state-title">文章正在来的路上。</p>
+          <p>很快，这里就会变得热闹一些。</p>
+        </div>
       )
     }
   </section>

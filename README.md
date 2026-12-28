@@ -5,9 +5,18 @@
 - 访问地址：<https://yangoppai.live>
 - 源代码仓库：<https://github.com/Yangopp123/yangopp123.github.io>
 
-目前是便于持续写作的基础版本：首页、文章列表、文章详情、关于页、404 页、RSS 与站点地图都已经就绪。视觉和内容栏目可以在有了真实文章后继续调整。
+**当前版本（2026-12-28）：** 已上线，并完成第二轮「夏日杂志」设计升级。首页、文章列表、分类栏目、文章详情、关于页、404 页、RSS 与站点地图均已就绪。
 
-**当前状态（2026-12-28）：** 已通过 `https://yangoppai.live/` 上线，GitHub Pages 证书已批准并开启强制 HTTPS；DNS 由 Name.com 托管。
+## 设计与功能
+
+- **杂志式首页**：创刊号刊头、大幅封面故事、编号目录、栏目卡片和编辑手记；暖纸色、天空蓝、珊瑚橙和墨蓝组成主色，自动适配系统深浅色。
+- **三个栏目**：随笔、记录、议论文。每篇文章必须属于一个栏目，栏目各有列表页与 `CollectionPage` / `BreadcrumbList` 结构化数据；没有文章的栏目暂不参与索引。
+- **天气与音乐**：首页「幕间 · 今天」包含 Open-Meteo 实时天气（默认广州）和自建的轻量音乐播放器。播放器不自动播放，`<audio preload="none">` 在点击后才请求约 4 MB 的 MP3。
+- **克制的动态效果**：封面与天气入场、虚线 ticker、唱盘旋转、由 Lottie 动态绘制的蝴蝶；全部尊重 `prefers-reduced-motion`。蝴蝶在接近视口时才动态加载 `lottie-web`，减少首屏脚本。
+- **Astro 特性**：`astro:assets` 图片优化与响应式 WebP、Content Collections（含 Zod 校验）、`ClientRouter` 页面过渡、`astro:page-load` 重新初始化组件、RSS 与 sitemap 端点。
+- **SEO**：每页独立的 title / description / canonical / Open Graph / Twitter Card；文章有 `BlogPosting`，栏目有 `CollectionPage`，全站有 `WebSite` 与 `Person`，并带 `BreadcrumbList`。`robots` meta 开启 `max-image-preview:large`。`public/og-card.png` 是新的 1200×630 分享卡。
+
+本站没有访问统计、广告或评论系统。首页会在页面加载后向 Open-Meteo 请求天气；音乐文件只在用户点击播放后下载。素材来源、许可与署名集中记录在 [CREDITS.md](CREDITS.md)，也会显示在 [/about/#credits](https://yangoppai.live/about/#credits)。
 
 ## 本地开发
 
@@ -19,7 +28,10 @@ npm run dev      # 启动本地预览，默认 http://localhost:4321
 npm run check    # 类型与内容检查
 npm run build    # 生成静态站点到 dist/
 npm run preview  # 预览构建结果
+npm run og       # 重新生成 public/og-card.png
 ```
+
+改完封面后请运行 `npm run og`，让 Open Graph 分享卡保持同步。部署由 GitHub Actions 完成，不需要手动上传 `dist/`。
 
 ## 写一篇文章
 
@@ -30,16 +42,30 @@ npm run preview  # 预览构建结果
 title: "文章标题"
 description: "一两句话的摘要，会显示在文章列表和搜索结果中。"
 pubDate: 2026-12-28
-tags: ["随笔"]
+updatedDate: 2027-01-02   # 可选
+category: "随笔"           # 必填：随笔 / 记录 / 议论文
+tags: ["阅读", "随手记"]
+featured: false            # 可选：true 会成为首页「本期头条」
 draft: false
 ---
 
 从这里开始写正文，支持标准 Markdown。
 ```
 
-`draft: true` 时，本地开发仍可预览，生产构建不会收录。需要更新日期时可以加 `updatedDate: 2027-01-02`。提交并推送到 `main` 分支后，GitHub Actions 会自动检查、构建并部署，通常需要一两分钟。
+- `draft: true` 时，本地开发仍可预览，生产构建不会收录。
+- 首页默认把 `featured: true` 的第一篇文章作为本期头条；没有指定时取最新一篇。
+- `description` 会同时用于列表摘要、meta description 和结构化数据，尽量控制在一两句话。
+- 文章用到的图片目前可直接用 Markdown 图片语法；若以后想给文章加经过校验的封面图字段，可以在 `src/content.config.ts` 里引入 Astro 的 `image()` schema。当前文章是纯 Markdown，暂未引入 MDX 依赖。
 
-首发文章在 `src/content/blog/hello-world.md`，可以直接改写为自己的第一篇内容。站点名称、简介、作者、导航等常用信息集中在 `src/consts.ts`；页面结构与样式分别在 `src/pages/`、`src/components/`、`src/layouts/` 和 `src/styles/global.css`。
+首发文章在 `src/content/blog/hello-world.md`。站点名称、简介、作者、导航等常用信息集中在 `src/consts.ts`；内容规则在 `src/content.config.ts`；页面、组件、布局和样式分别在 `src/pages/`、`src/components/`、`src/layouts/` 和 `src/styles/global.css`。
+
+## 调整首页小部件
+
+**天气**：打开 `src/consts.ts`，修改 `WEATHER_LOCATION` 的 `city`、`latitude`、`longitude` 和 `timezone`。天气由浏览器直接请求 Open-Meteo（不需要 API key），请求失败时组件会显示温和的降级文案。
+
+**音乐**：曲目信息在 `src/components/MusicPlayer.astro` 顶部，音频文件在 `public/audio/ice-cream.mp3`。如果更换曲目，请同步更新标题、艺术家、来源页、许可和可见署名。当前曲目 *Ice Cream* 的作者是 Scott Buckley，许可要求保留署名（CC BY 4.0）。
+
+**封面**：原图在 `src/assets/cover-rooftop.jpg`，首页通过 `<Image>` 输出 WebP。图下的 Pixabay 署名请保留。运行 `npm run og` 更新分享卡。
 
 ## 部署方式
 
@@ -79,4 +105,6 @@ Resolve-DnsName yangoppai.live -Type AAAA
 
 ## 后续可以调整什么
 
-基础发布流程已经独立于视觉设计，因此后续改版不需要重新配置域名或部署。可以优先讨论：博客真正想写什么、偏好的视觉气质、首页信息结构、栏目与标签、作者介绍、评论与统计是否需要。没有确定之前，当前版本保持简单、无追踪脚本、无第三方评论。
+- 慢慢把真实文章放进三个栏目，让栏目页自然长出来；目前只有《博客开张：先把灯点亮》一篇随笔。
+- 如果以后想换封面或配乐，优先选择许可清晰、可以自托管的素材，并更新 `CREDITS.md` 与页内署名。
+- 站点数据、阅读统计、评论等功能暂未启用；需要时再评估隐私和运行成本。

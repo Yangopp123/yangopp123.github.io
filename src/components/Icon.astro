@@ -1,0 +1,21 @@
+---
+import bookOpen from '../assets/icons/book-open.svg?raw';
+import cloudSun from '../assets/icons/cloud-sun.svg?raw';
+import musicNotes from '../assets/icons/music-notes.svg?raw';
+
+const ICONS = {
+  book: bookOpen,
+  weather: cloudSun,
+  music: musicNotes,
+} as const;
+
+interface Props {
+  name: keyof typeof ICONS;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const markup = ICONS[name].replaceAll('stroke="#000"', 'stroke="currentColor"');
+---
+
+<span class:list={['ui-icon', className]} aria-hidden="true" set:html={markup} />

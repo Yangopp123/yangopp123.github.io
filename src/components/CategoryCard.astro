@@ -1,0 +1,23 @@
+---
+import { categoryPath, type CategoryInfo } from '../data/categories';
+
+interface Props {
+  category: CategoryInfo;
+  count?: number;
+}
+
+const { category, count } = Astro.props;
+---
+
+<a class:list={['category-card', `tone-${category.slug}`]} href={categoryPath(category)}>
+  <span class="category-card-top">
+    <span class="category-number" aria-hidden="true">{category.number}</span>
+    <span class="category-english">{category.english}</span>
+  </span>
+  <span class="category-card-title">{category.label}</span>
+  <span class="category-card-desc">{category.description}</span>
+  <span class="category-card-foot">
+    {typeof count === 'number' ? `${count} 篇文章` : '进入栏目'}
+    <span aria-hidden="true">↗</span>
+  </span>
+</a>

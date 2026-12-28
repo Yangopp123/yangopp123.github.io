@@ -1,7 +1,17 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, getPublishedPosts, type Post } from '../../lib/posts';
+import PostCard from '../../components/PostCard.astro';
+import { categoryPath } from '../../data/categories';
+import {
+  estimateReadingMinutes,
+  formatDate,
+  getCategoryOfPost,
+  getPublishedPosts,
+  postPath,
+  type Post,
+} from '../../lib/posts';
+import { articleSchema, breadcrumbSchema } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -17,8 +27,28 @@ interface Props {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const category = getCategoryOfPost(post);
 const { title, description, pubDate, updatedDate, tags } = post.data;
+const readingMinutes = estimateReadingMinutes(post);
+const path = postPath(post.id);
 const wasUpdated = updatedDate && updatedDate.getTime() !== pubDate.getTime();
+
+const allPosts = await getPublishedPosts();
+const position = allPosts.findIndex((item) => item.id === post.id);
+const newerPost = position > 0 ? allPosts[position - 1] : null;
+const olderPost = position >= 0 && position < allPosts.length - 1 ? allPosts[position + 1] : null;
+const relatedPosts = allPosts
+  .filter((item) => item.id !== post.id && item.data.category === category.label)
+  .slice(0, 2);
+
+const schema = [
+  articleSchema(post, { path, image: '/og-card.png' }),
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: category.label, path: categoryPath(category) },
+    { name: title },
+  ]),
+];
 ---
 
 <BaseLayout
@@ -27,25 +57,99 @@ const wasUpdated = updatedDate && updatedDate.getTime() !== pubDate.getTime();
   article
   publishedDate={pubDate}
   updatedDate={updatedDate}
+  category={category.label}
+  tags={tags}
+  schema={schema}
 >
-  <article class="article-body">
-    <div class="container">
-      <header class="article-header">
-        <a class="back-link" href="/posts/">← 全部文章</a>
+  <div class:list={['article-page', `tone-${category.slug}`]}>
+    <header class="article-header">
+      <div class="container article-header-inner">
+        <nav class="article-breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          <span aria-hidden="true">/</span>
+          <a href={categoryPath(category)}>{category.label}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">正文</span>
+        </nav>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>{category.english} · {category.label}</p>
         <h1>{title}</h1>
         <p class="article-deck">{description}</p>
         <div class="article-meta">
+          <a class="category-chip" href={categoryPath(category)}>{category.label}</a>
           <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-          {wasUpdated && <span class="meta-dot">更新于 {formatDate(updatedDate)}</span>}
-          {tags.map((tag) => <span class="meta-dot">{tag}</span>)}
+          {
+            wasUpdated && (
+              <span>
+                更新于 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+              </span>
+            )
+          }
+          <span>约 {readingMinutes} 分钟阅读</span>
         </div>
-      </header>
+      </div>
+    </header>
+
+    <article class="container article-content">
       <div class="prose-content">
         <Content />
       </div>
-      <footer class="article-footer">
-        <a href="/posts/">← 返回文章列表</a>
+      <footer class="article-end">
+        {
+          tags.length > 0 && (
+            <ul class="tag-row tag-row--article" aria-label="文章标签">
+              {tags.map((tag) => <li>#{tag}</li>)}
+            </ul>
+          )
+        }
+        <div class="article-end-row">
+          <a class="article-category-link" href={categoryPath(category)}>
+            <span>本文收录于</span>
+            <strong>{category.label} · {category.english}</strong>
+          </a>
+          <div class="article-actions">
+            <a class="quiet-link" href="/posts/">全部文章 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
       </footer>
-    </div>
-  </article>
+    </article>
+  </div>
+
+  {
+    (newerPost || olderPost) && (
+      <nav class="container article-neighbors" aria-label="相邻文章">
+        {
+          olderPost ? (
+            <a class="neighbor-card neighbor-card--older" href={postPath(olderPost.id)}>
+              <span class="neighbor-label">← 更早的一篇</span>
+              <strong>{olderPost.data.title}</strong>
+            </a>
+          ) : <span />
+        }
+        {
+          newerPost ? (
+            <a class="neighbor-card neighbor-card--newer" href={postPath(newerPost.id)}>
+              <span class="neighbor-label">更新的一篇 →</span>
+              <strong>{newerPost.data.title}</strong>
+            </a>
+          ) : null
+        }
+      </nav>
+    )
+  }
+
+  {
+    relatedPosts.length > 0 && (
+      <section class="container related-section" aria-labelledby="related-title">
+        <header class="section-heading">
+          <div>
+            <p class="section-kicker">Keep reading</p>
+            <h2 id="related-title">同栏目还有</h2>
+          </div>
+        </header>
+        <div class="story-list">
+          {relatedPosts.map((item, index) => <PostCard post={item} index={index + 1} />)}
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>

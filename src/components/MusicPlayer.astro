@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import cover from '../assets/cover-rooftop.jpg';
+import Icon from './Icon.astro';
+
+const track = {
+  title: 'Ice Cream',
+  artist: 'Scott Buckley',
+  src: '/audio/ice-cream.mp3',
+  page: 'https://www.scottbuckley.com.au/library/ice-cream/',
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  artistSite: 'https://www.scottbuckley.com.au/',
+};
+---
+
+<section
+  class="widget music-widget"
+  data-music-player
+  data-music-state="paused"
+  aria-labelledby="music-title"
+>
+  <header class="widget-head">
+    <h3 class="widget-label" id="music-title"><Icon name="music" class="widget-icon" /> 幕间留声</h3>
+    <span class="widget-number">TRACK 01</span>
+  </header>
+  <div class="music-card">
+    <div class="record" aria-hidden="true">
+      <div class="record-cover">
+        <Image src={cover} alt="" width={180} format="webp" quality={78} />
+      </div>
+    </div>
+    <div class="music-meta">
+      <p class="music-kicker">今日单曲</p>
+      <h4 lang="en"><a href={track.page} target="_blank" rel="noopener noreferrer">{track.title}</a></h4>
+      <p class="music-artist">{track.artist}</p>
+    </div>
+  </div>
+  <div class="music-controls">
+    <button class="music-toggle" type="button" data-music-toggle aria-label={`播放《${track.title}》`} aria-pressed="false">
+      <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.22.68l10-6.2a.8.8 0 0 0 0-1.36l-10-6.2A.8.8 0 0 0 8.5 5.8Z" fill="currentColor"/></svg>
+      <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1" fill="currentColor"/><rect x="13.6" y="5" width="3.4" height="14" rx="1" fill="currentColor"/></svg>
+    </button>
+    <div class="music-trackline">
+      <input class="music-progress" type="range" min="0" max="100" step="0.1" value="0" aria-label="播放进度" data-music-progress disabled />
+      <div class="music-times">
+        <span data-music-current>0:00</span>
+        <span data-music-duration>--:--</span>
+      </div>
+    </div>
+  </div>
+  <p class="music-status" data-music-status aria-live="polite" hidden></p>
+  <p class="music-credit">
+    <a href={track.page} target="_blank" rel="noopener noreferrer">“{track.title}”</a>{' '}by{' '}
+    <a href={track.artistSite} target="_blank" rel="noopener noreferrer">{track.artist}</a>{' '}— released under{' '}
+    <a href={track.license} target="_blank" rel="noopener noreferrer">CC-BY 4.0</a>.{' '}
+    <a href={track.artistSite} target="_blank" rel="noopener noreferrer">www.scottbuckley.com.au</a>
+  </p>
+  <audio data-music-audio preload="none" src={track.src}></audio>
+  <noscript><p class="widget-noscript">播放器需要启用 JavaScript；也可以直接打开 Scott Buckley 的曲目页面收听。</p></noscript>
+</section>

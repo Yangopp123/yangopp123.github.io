@@ -4,22 +4,42 @@ import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, 'public/og-card.png');
+const cover = resolve(root, 'src/assets/cover-rooftop.jpg');
 
-const svg = `
+const backdrop = Buffer.from(`
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f5f1e8"/>
-  <circle cx="1230" cy="-20" r="370" fill="#ead0c2" opacity="0.68"/>
-  <circle cx="-80" cy="700" r="260" fill="#e3d9c9" opacity="0.72"/>
-  <rect x="80" y="74" width="68" height="68" rx="17" fill="#a8462c"/>
-  <text x="114" y="123" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700" fill="#f8f3e9">Y</text>
-  <text x="170" y="101" font-family="Consolas, monospace" font-size="19" font-weight="700" letter-spacing="3" fill="#a8462c">PERSONAL NOTEBOOK</text>
-  <text x="170" y="131" font-family="'Microsoft YaHei', sans-serif" font-size="18" letter-spacing="4" fill="#61665f">个人博客</text>
-  <text x="80" y="292" font-family="'Noto Serif SC', SimSun, 'Microsoft YaHei', serif" font-size="82" font-weight="700" fill="#20251f">把想法写下来，</text>
-  <text x="80" y="404" font-family="'Noto Serif SC', SimSun, 'Microsoft YaHei', serif" font-size="82" font-weight="700" fill="#a8462c">让它们慢慢长成文章。</text>
-  <line x1="82" y1="523" x2="1118" y2="523" stroke="#d3cabb" stroke-width="2"/>
-  <text x="80" y="579" font-family="Consolas, monospace" font-size="28" font-weight="700" letter-spacing="1" fill="#20251f">yangoppai.live</text>
-  <text x="1120" y="577" text-anchor="end" font-family="Consolas, monospace" font-size="18" letter-spacing="2" fill="#61665f">YANG'S BLOG</text>
-</svg>`;
+  <rect width="1200" height="630" fill="#f7f4ec"/>
+  <circle cx="1160" cy="20" r="330" fill="#def2fa"/>
+  <circle cx="760" cy="620" r="250" fill="#faeccb" opacity="0.68"/>
+  <rect width="16" height="630" fill="#58b8de"/>
+  <text x="64" y="91" font-family="Consolas, monospace" font-size="18" font-weight="700" letter-spacing="3" fill="#b44732">YANG'S JOURNAL / 个人杂志</text>
+  <text x="64" y="131" font-family="Georgia, 'Times New Roman', serif" font-size="24" fill="#5c6c73">Vol. 01 · 2026</text>
+  <text x="58" y="274" font-family="'Noto Serif SC', SimSun, 'Microsoft YaHei', serif" font-size="82" font-weight="700" letter-spacing="-3" fill="#172830">把日子，写成</text>
+  <text x="58" y="390" font-family="'Noto Serif SC', SimSun, 'Microsoft YaHei', serif" font-size="82" font-weight="700" letter-spacing="-3" fill="#b44732">值得重读的句子。</text>
+  <line x1="64" y1="468" x2="780" y2="468" stroke="#d8d0c2" stroke-width="2"/>
+  <text x="64" y="526" font-family="'Microsoft YaHei', sans-serif" font-size="25" letter-spacing="3" fill="#172830">随笔 · 记录 · 议论文</text>
+  <text x="62" y="583" font-family="Consolas, monospace" font-size="27" font-weight="700" fill="#167d9c">yangoppai.live</text>
+  <rect x="807" y="34" width="346" height="562" rx="22" fill="#fffaf1" stroke="#d8d0c2" stroke-width="2" transform="rotate(1.2 980 315)"/>
+  <rect x="905" y="22" width="140" height="24" rx="2" fill="#f1bd57" transform="rotate(-2.5 975 34)"/>
+</svg>`);
 
-await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(output);
+const coverCard = await sharp(cover)
+  .resize(322, 534, { fit: 'cover', position: 'centre' })
+  .png()
+  .toBuffer();
+
+const radiusMask = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="322" height="534"><rect width="322" height="534" rx="15" fill="#fff"/></svg>',
+);
+
+const roundedCover = await sharp(coverCard)
+  .composite([{ input: radiusMask, blend: 'dest-in' }])
+  .png()
+  .toBuffer();
+
+await sharp(backdrop)
+  .composite([{ input: roundedCover, left: 819, top: 48 }])
+  .png({ compressionLevel: 9 })
+  .toFile(output);
+
 console.log(`Generated ${output}`);

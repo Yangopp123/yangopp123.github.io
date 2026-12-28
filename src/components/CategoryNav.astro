@@ -1,0 +1,32 @@
+---
+import { CATEGORIES, categoryPath, type CategorySlug } from '../data/categories';
+
+interface Props {
+  active?: CategorySlug | 'all';
+  total: number;
+  counts: Record<CategorySlug, number>;
+}
+
+const { active = 'all', total, counts } = Astro.props;
+---
+
+<nav class="filter-nav" aria-label="按栏目筛选">
+  <a
+    class:list={['filter-link', { 'is-active': active === 'all' }]}
+    href="/posts/"
+    aria-current={active === 'all' ? 'page' : undefined}
+  >
+    全部 <span>{total}</span>
+  </a>
+  {
+    CATEGORIES.map((category) => (
+      <a
+        class:list={['filter-link', `tone-${category.slug}`, { 'is-active': active === category.slug }]}
+        href={categoryPath(category)}
+        aria-current={active === category.slug ? 'page' : undefined}
+      >
+        {category.label} <span>{counts[category.slug]}</span>
+      </a>
+    ))
+  }
+</nav>
