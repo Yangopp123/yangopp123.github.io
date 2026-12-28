@@ -19,7 +19,7 @@ import { getPublishedPosts } from '../lib/posts';
 const posts = await getPublishedPosts();
 const featured = posts.find((post) => post.data.featured) ?? posts[0] ?? null;
 const recentPosts = posts.filter((post) => post.id !== featured?.id).slice(0, 4);
-const tickerWords = ['随笔 Essays', '记录 Field notes', '议论文 Arguments', '天气 Weather', '音乐 Music', '漫读 Reading'];
+const tickerWords = ['随笔', '记录', '议论文', '天气', '音乐'];
 
 const homeSchema = {
   '@context': 'https://schema.org',
@@ -61,7 +61,6 @@ const homeSchema = {
       <figure class="hero-figure">
         <div class="hero-lottie" data-lottie aria-hidden="true"></div>
         <div class="cover-frame">
-          <span class="cover-badge">ISSUE 01 · 晴</span>
           <Image
             src={coverImage}
             alt="晴朗夏日，一名穿白色短袖和深蓝百褶裙的长发少女坐在屋顶上，望向蓝天。"
@@ -72,11 +71,7 @@ const homeSchema = {
             loading="eager"
             fetchpriority="high"
           />
-          <span class="cover-issue" aria-hidden="true">CLEAR SKY DAYS · 封面故事</span>
         </div>
-        <figcaption>
-          封面：<a href="https://pixabay.com/illustrations/anime-girl-rooftop-blue-sky-9659204/" target="_blank" rel="noopener noreferrer">toress / Pixabay</a> · AI 生成
-        </figcaption>
       </figure>
     </div>
   </section>
@@ -84,7 +79,7 @@ const homeSchema = {
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
       {
-        [0, 1].map(() => (
+        Array.from({ length: 6 }, () => (
           <div class="ticker-group">
             {tickerWords.map((word) => (
               <span class="ticker-item">{word} <b>✦</b></span>
@@ -100,7 +95,6 @@ const homeSchema = {
       <div class="home-stories">
         <header class="section-heading">
           <div>
-            <p class="section-kicker">01 / Contents</p>
             <h2 id="latest-heading">本期目录</h2>
           </div>
           <a class="section-link" href="/posts/">全部文章 <span aria-hidden="true">→</span></a>
@@ -137,7 +131,6 @@ const homeSchema = {
       <aside class="interlude" aria-labelledby="interlude-title">
         <header class="section-heading section-heading--aside">
           <div>
-            <p class="section-kicker">02 / Interlude</p>
             <h2 id="interlude-title">幕间 · 今天</h2>
           </div>
         </header>
@@ -153,7 +146,6 @@ const homeSchema = {
     <div class="container">
       <header class="section-heading">
         <div>
-          <p class="section-kicker">03 / Sections</p>
           <h2 id="sections-title">三个栏目，认真写字。</h2>
         </div>
         <a class="section-link" href="/categories/">全部栏目 <span aria-hidden="true">→</span></a>
@@ -164,11 +156,4 @@ const homeSchema = {
     </div>
   </section>
 
-  <section class="closing-note" aria-label="编辑手记">
-    <div class="container closing-note-inner">
-      <p class="closing-kicker">Editor's note</p>
-      <blockquote>写作不是把生活说得漂亮，而是把它看清楚一点。</blockquote>
-      <p class="closing-by">—— 写给这本小杂志的第一页</p>
-    </div>
-  </section>
 </BaseLayout>

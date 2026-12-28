@@ -9,12 +9,13 @@
 
 ## 设计与功能
 
-- **杂志式首页**：创刊号刊头、大幅封面故事、编号目录、栏目卡片和编辑手记；暖纸色、天空蓝、珊瑚橙和墨蓝组成主色，自动适配系统深浅色。
+- **杂志式首页**：夏日刊头、大幅封面、编号目录、栏目卡片，以及天气与音乐小部件；暖纸色、天空蓝、珊瑚橙和墨蓝组成主色，自动适配系统深浅色。
 - **三个栏目**：随笔、记录、议论文。每篇文章必须属于一个栏目，栏目各有列表页与 `CollectionPage` / `BreadcrumbList` 结构化数据；没有文章的栏目暂不参与索引。
 - **天气与音乐**：首页「幕间 · 今天」包含 Open-Meteo 实时天气（默认广州）和自建的轻量音乐播放器。播放器不自动播放，`<audio preload="none">` 在点击后才请求约 4 MB 的 MP3。
 - **克制的动态效果**：封面与天气入场、虚线 ticker、唱盘旋转、由 Lottie 动态绘制的蝴蝶；全部尊重 `prefers-reduced-motion`。蝴蝶在接近视口时才动态加载 `lottie-web`，减少首屏脚本。
 - **Astro 特性**：`astro:assets` 图片优化与响应式 WebP、Content Collections（含 Zod 校验）、`ClientRouter` 页面过渡、`astro:page-load` 重新初始化组件、RSS 与 sitemap 端点。
 - **SEO**：每页独立的 title / description / canonical / Open Graph / Twitter Card；文章有 `BlogPosting`，栏目有 `CollectionPage`，全站有 `WebSite` 与 `Person`，并带 `BreadcrumbList`。`robots` meta 开启 `max-image-preview:large`。`public/og-card.png` 是新的 1200×630 分享卡。
+- **页面文案**：只保留面向读者的内容（标题、正文、日期、栏目与必要的署名）。开发、部署、实现过程和交付说明留在 README、CREDITS 与项目记录里，不写到页面上。
 
 本站没有访问统计、广告或评论系统。首页会在页面加载后向 Open-Meteo 请求天气；音乐文件只在用户点击播放后下载。素材来源、许可与署名集中记录在 [CREDITS.md](CREDITS.md)，也会显示在 [/about/#credits](https://yangoppai.live/about/#credits)。
 
@@ -65,7 +66,7 @@ draft: false
 
 **音乐**：曲目信息在 `src/components/MusicPlayer.astro` 顶部，音频文件在 `public/audio/ice-cream.mp3`。如果更换曲目，请同步更新标题、艺术家、来源页、许可和可见署名。当前曲目 *Ice Cream* 的作者是 Scott Buckley，许可要求保留署名（CC BY 4.0）。
 
-**封面**：原图在 `src/assets/cover-rooftop.jpg`，首页通过 `<Image>` 输出 WebP。图下的 Pixabay 署名请保留。运行 `npm run og` 更新分享卡。
+**封面**：原图在 `src/assets/cover-rooftop.jpg`，首页通过 `<Image>` 输出 WebP。署名在关于页的「素材与许可」里；更换封面时请同步更新那里和 `CREDITS.md`，并运行 `npm run og` 更新分享卡。
 
 ## 部署方式
 

@@ -25,7 +25,6 @@ const schema = collectionSchema({
 <BaseLayout title="文章目录" description={description} schema={[schema]}>
   <header class="page-hero">
     <div class="container">
-      <p class="eyebrow"><span class="eyebrow-dot"></span>Archive · 全部文章</p>
       <h1>文章目录</h1>
       <p class="page-lead">把写下来的东西按时间排好。可以先从最近的一篇读起，也可以挑一个感兴趣的栏目。</p>
       <CategoryNav active="all" total={posts.length} counts={counts} />

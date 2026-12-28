@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_AUTHOR, SITE_EDITION, SITE_REPOSITORY, SITE_URL } from '../consts';
 import { CATEGORIES, categoryPath } from '../data/categories';
 
-const description = '关于 Yang 的博客：一本收录随笔、记录与议论文的个人杂志，以及本站的素材、音乐与许可说明。';
+const description = '关于 Yang 的博客，以及本站的素材署名与许可。';
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -22,7 +22,6 @@ const schema = [
 <BaseLayout title="关于这本小杂志" description={description} schema={schema}>
   <header class="page-hero about-hero">
     <div class="container">
-      <p class="eyebrow"><span class="eyebrow-dot"></span>Colophon · 关于</p>
       <h1>关于这本<span class="accent">小杂志</span></h1>
       <p class="page-lead">一个用来把想法说清楚、把学习留下痕迹的地方。</p>
     </div>
@@ -32,15 +31,7 @@ const schema = [
     <article class="about-copy">
       <p class="about-lead">你好，我是 Yang。这里是我的个人博客，一本慢慢更新的个人杂志。</p>
       <p>我会在这里写随笔、记录和议论文：有时是生活里的一点观察，有时是一段学习笔记，有时是想认真说清楚的一个观点。</p>
-
-      <h2>为什么是一本“杂志”</h2>
-      <p>杂志有栏目、有节奏，也有编辑的取舍。我希望这里不只是一串按时间排列的文章，而是一个可以定期回来翻翻的地方：读一篇长一点的文章，看看今天的天气，听一首歌，然后再回到自己的生活里。</p>
-
-      <h2>一点小小的坚持</h2>
-      <blockquote>慢一点写，认真一点想；不追着热点跑，也不急着给自己下定义。</blockquote>
       <p>写作是整理思路的过程，很多方向是在写下来之后才慢慢清楚的。所以这里会不定期更新，但每一篇都尽量真诚、完整。</p>
-
-      <p>本站使用 <a href="https://astro.build/" target="_blank" rel="noopener noreferrer">Astro</a> 构建，托管在 <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>。没有广告，没有账户系统，也没有访问统计。天气数据来自 Open-Meteo；音乐只在你点击播放时才会加载。</p>
 
       <div class="about-links">
         <a class="button" href="/posts/">从文章目录读起 <span class="button-arrow" aria-hidden="true">→</span></a>
@@ -49,14 +40,13 @@ const schema = [
     </article>
 
     <aside class="about-card" aria-label="杂志信息">
-      <p class="about-card-kicker">THE MASTHEAD</p>
       <p class="about-card-title">YANG'S<span>.</span></p>
       <p class="about-card-sub">杨的博客 · 个人杂志</p>
       <dl>
-        <div><dt>主编 / Editor</dt><dd>{SITE_AUTHOR}</dd></div>
-        <div><dt>刊号 / Issue</dt><dd>{SITE_EDITION}</dd></div>
-        <div><dt>栏目 / Sections</dt><dd>随笔 · 记录 · 议论文</dd></div>
-        <div><dt>更新 / Rhythm</dt><dd>不定期，但认真</dd></div>
+        <div><dt>主编</dt><dd>{SITE_AUTHOR}</dd></div>
+        <div><dt>刊号</dt><dd>{SITE_EDITION}</dd></div>
+        <div><dt>栏目</dt><dd>随笔 · 记录 · 议论文</dd></div>
+        <div><dt>更新</dt><dd>不定期，但认真</dd></div>
       </dl>
       <nav class="about-card-cats" aria-label="博客栏目">
         {CATEGORIES.map((category) => <a class={`tone-${category.slug}`} href={categoryPath(category)}>{category.label} <span aria-hidden="true">↗</span></a>)}
@@ -68,8 +58,7 @@ const schema = [
     <div class="container">
       <header class="section-heading">
         <div>
-          <p class="section-kicker">Credits / 素材与许可</p>
-          <h2 id="credits-title">让这里好看的那些作品</h2>
+          <h2 id="credits-title">素材与许可</h2>
         </div>
       </header>
       <dl class="credits-list">
@@ -95,27 +84,20 @@ const schema = [
         <div class="credit-item">
           <dt>界面图标</dt>
           <dd>
-            Book Open、Cloud Sun、Music Notes：<a href="https://phosphoricons.com/" target="_blank" rel="noopener noreferrer">Phosphor Icons</a>，
-            经 IconScout 获取，按 IconScout 免费素材许可用于个人项目。
+            Book Open、Cloud Sun、Music Notes：<a href="https://phosphoricons.com/" target="_blank" rel="noopener noreferrer">Phosphor Icons</a>（via IconScout）。
           </dd>
         </div>
         <div class="credit-item">
           <dt>微动效</dt>
-          <dd>
-            Butterfly Lottie，作者 Mahmudul Hasan Robin，经 IconScout 获取，按 IconScout 免费素材许可用于个人项目。
-          </dd>
+          <dd>Butterfly — Mahmudul Hasan Robin（via IconScout）。</dd>
         </div>
         <div class="credit-item">
           <dt>天气</dt>
-          <dd>
-            天气数据由 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> 提供，
-            页面加载后在浏览器中请求，默认显示广州。
-          </dd>
+          <dd>天气数据：<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>。</dd>
         </div>
         <div class="credit-item">
-          <dt>构建与字体</dt>
+          <dt>字体</dt>
           <dd>
-            Astro 7 · GitHub Pages · GitHub Actions。英文刊头与数字使用{' '}
             <a href="https://fonts.google.com/specimen/Instrument+Serif" target="_blank" rel="noopener noreferrer">Instrument Serif</a>（SIL Open Font License）。
           </dd>
         </div>

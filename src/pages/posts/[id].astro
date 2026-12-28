@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import { categoryPath } from '../../data/categories';
 import {
-  estimateReadingMinutes,
   formatDate,
   getCategoryOfPost,
   getPublishedPosts,
@@ -29,7 +28,6 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const category = getCategoryOfPost(post);
 const { title, description, pubDate, updatedDate, tags } = post.data;
-const readingMinutes = estimateReadingMinutes(post);
 const path = postPath(post.id);
 const wasUpdated = updatedDate && updatedDate.getTime() !== pubDate.getTime();
 
@@ -71,7 +69,6 @@ const schema = [
           <span aria-hidden="true">/</span>
           <span aria-current="page">正文</span>
         </nav>
-        <p class="eyebrow"><span class="eyebrow-dot"></span>{category.english} · {category.label}</p>
         <h1>{title}</h1>
         <p class="article-deck">{description}</p>
         <div class="article-meta">
@@ -84,7 +81,6 @@ const schema = [
               </span>
             )
           }
-          <span>约 {readingMinutes} 分钟阅读</span>
         </div>
       </div>
     </header>
@@ -101,14 +97,9 @@ const schema = [
             </ul>
           )
         }
-        <div class="article-end-row">
-          <a class="article-category-link" href={categoryPath(category)}>
-            <span>本文收录于</span>
-            <strong>{category.label} · {category.english}</strong>
-          </a>
-          <div class="article-actions">
-            <a class="quiet-link" href="/posts/">全部文章 <span aria-hidden="true">↗</span></a>
-          </div>
+        <div class="article-actions">
+          <a class="quiet-link" href={categoryPath(category)}>更多{category.label} <span aria-hidden="true">↗</span></a>
+          <a class="quiet-link" href="/posts/">全部文章 <span aria-hidden="true">↗</span></a>
         </div>
       </footer>
     </article>
@@ -142,7 +133,6 @@ const schema = [
       <section class="container related-section" aria-labelledby="related-title">
         <header class="section-heading">
           <div>
-            <p class="section-kicker">Keep reading</p>
             <h2 id="related-title">同栏目还有</h2>
           </div>
         </header>
