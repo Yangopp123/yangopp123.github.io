@@ -1,0 +1,23 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, postPath } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+---
+
+<article class="post-card">
+  <div class="post-card-meta">
+    <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+    {tags.map((tag) => <span>{tag}</span>)}
+  </div>
+  <h2><a href={postPath(post.id)}>{title}</a></h2>
+  <p>{description}</p>
+  <a class="read-more" href={postPath(post.id)} aria-label={`继续阅读：${title}`}>
+    继续阅读 <span aria-hidden="true">→</span>
+  </a>
+</article>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const recentPosts = posts.slice(0, 4);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Personal notebook · 个人博客</p>
+      <h1><span>把想法写下来，</span><span class="accent">让它们慢慢长成文章。</span></h1>
+      <p class="hero-lead">这里记录我正在学习的东西、还没有想明白的问题，以及日常里值得留下来的片刻。</p>
+      <div class="hero-actions">
+        <a class="button" href="/posts/">读文章 <span class="button-arrow" aria-hidden="true">→</span></a>
+        <a class="text-link" href="/about/">关于这个博客</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container home-sections" aria-labelledby="latest-heading">
+    <div>
+      <div class="section-heading">
+        <h2 id="latest-heading">最近写下的</h2>
+        <a href="/posts/">全部文章 <span aria-hidden="true">→</span></a>
+      </div>
+      {
+        recentPosts.length > 0 ? (
+          <div class="post-list">
+            {recentPosts.map((post) => <PostCard post={post} />)}
+          </div>
+        ) : (
+          <p class="empty-state">第一篇文章还在路上。</p>
+        )
+      }
+    </div>
+    <aside class="home-note" aria-labelledby="about-note-heading">
+      <h2 id="about-note-heading">关于这里</h2>
+      <p>一个刚开始的个人博客。内容会围绕学习记录、日常观察，以及那些值得多想一会儿的问题展开。</p>
+      <p><a class="text-link" href="/about/">了解这个博客</a></p>
+    </aside>
+  </section>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, tags } = post.data;
+const wasUpdated = updatedDate && updatedDate.getTime() !== pubDate.getTime();
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  article
+  publishedDate={pubDate}
+  updatedDate={updatedDate}
+>
+  <article class="article-body">
+    <div class="container">
+      <header class="article-header">
+        <a class="back-link" href="/posts/">← 全部文章</a>
+        <h1>{title}</h1>
+        <p class="article-deck">{description}</p>
+        <div class="article-meta">
+          <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          {wasUpdated && <span class="meta-dot">更新于 {formatDate(updatedDate)}</span>}
+          {tags.map((tag) => <span class="meta-dot">{tag}</span>)}
+        </div>
+      </header>
+      <div class="prose-content">
+        <Content />
+      </div>
+      <footer class="article-footer">
+        <a href="/posts/">← 返回文章列表</a>
+      </footer>
+    </div>
+  </article>
+</BaseLayout>
