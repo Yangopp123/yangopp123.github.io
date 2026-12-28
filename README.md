@@ -17,7 +17,7 @@
 - **SEO**：每页独立的 title / description / canonical / Open Graph / Twitter Card；文章有 `BlogPosting`，栏目有 `CollectionPage`，全站有 `WebSite` 与 `Person`，并带 `BreadcrumbList`。`robots` meta 开启 `max-image-preview:large`。`public/og-card.png` 是新的 1200×630 分享卡。
 - **页面文案**：只保留面向读者的内容（标题、正文、日期、栏目与必要的署名）。开发、部署、实现过程和交付说明留在 README、CREDITS 与项目记录里，不写到页面上。
 
-本站没有访问统计、广告或评论系统。访客 IP 定位会同时尝试 freeipapi.com 和 IPinfo，都失败时再用 ipwho.is；天气数据来自和风天气 QWeather。音乐文件只在用户点击播放后下载。素材来源、许可与署名集中记录在 [CREDITS.md](CREDITS.md)，也会显示在 [/about/#credits](https://yangoppai.live/about/#credits)。
+本站没有访问统计、广告或评论系统。访客 IP 定位会同时尝试 freeipapi.com、IPinfo 和 ipwho.is，取最先返回的结果；天气数据来自和风天气 QWeather。音乐文件只在用户点击播放后下载。素材来源、许可与署名集中记录在 [CREDITS.md](CREDITS.md)，也会显示在 [/about/#credits](https://yangoppai.live/about/#credits)。
 
 ## 本地开发
 
@@ -64,7 +64,7 @@ draft: false
 
 ## 调整首页小部件
 
-**天气**：首页脚本同时尝试 `freeipapi.com` 和 `ipinfo.io`，取先返回的访客 IP 经纬度；两者都失败时再用 `ipwho.is`。随后用和风天气的 `/weather/v1/current/{lat}/{lon}` 与 `/weather/v1/daily/{lat}/{lon}` 取实时天气和当天高低温、降雨概率，并用 GeoAPI 反查中文城市名。定位缓存 6 小时，天气缓存 20 分钟内直接使用、6 小时内可作为失败兜底；刷新失败时继续显示上次数据。
+**天气**：首页脚本同时向 `freeipapi.com`、`ipinfo.io` 和 `ipwho.is` 查询访客 IP 经纬度，取最先返回的结果。随后用和风天气的 `/weather/v1/current/{lat}/{lon}` 与 `/weather/v1/daily/{lat}/{lon}` 取实时天气和当天高低温、降雨概率，并用 GeoAPI 反查中文城市名。定位缓存 6 小时，天气缓存 20 分钟内直接使用、6 小时内可作为失败兜底；刷新失败时继续显示上次数据。
 
 在 `.env` 中设置 `PUBLIC_QWEATHER_API_HOST` 和 `PUBLIC_QWEATHER_API_KEY`；GitHub Actions 需要仓库 Variable `QWEATHER_API_HOST` 和 Secret `QWEATHER_API_KEY`。和风天气 key 请在控制台设置网站限制（`yangoppai.live`、`www.yangoppai.live`）与每日额度。静态站构建后 key 对访客可见，不能当作私密凭据。API 返回需要展示的 QWeather 署名已放在天气卡片底部。
 

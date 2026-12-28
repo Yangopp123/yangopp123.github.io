@@ -78,7 +78,7 @@ const LOCATION_FRESH_AGE = 6 * 60 * 60 * 1000;
 const LOCATION_STALE_AGE = 7 * 24 * 60 * 60 * 1000;
 const WEATHER_FRESH_AGE = 20 * 60 * 1000;
 const WEATHER_STALE_AGE = 6 * 60 * 60 * 1000;
-const GEO_TIMEOUT = 7000;
+const GEO_TIMEOUT = 15000;
 const QWEATHER_TIMEOUTS = [25000, 15000] as const;
 const QWEATHER_RETRY_DELAY = 300;
 
@@ -166,11 +166,7 @@ async function locateWithProvider(provider: IpProvider): Promise<Omit<StoredLoca
 }
 
 async function locateVisitor(): Promise<Omit<StoredLocation, 'savedAt'> | null> {
-  const raced = await Promise.any(IP_PROVIDERS.slice(0, 2).map(locateWithProvider)).catch(() => null);
-  if (raced) return raced;
-  const fallback = IP_PROVIDERS[2];
-  if (!fallback) return null;
-  return locateWithProvider(fallback).catch(() => null);
+  return Promise.any(IP_PROVIDERS.map(locateWithProvider)).catch(() => null);
 }
 
 function isValidStoredLocation(value: unknown): value is StoredLocation {
